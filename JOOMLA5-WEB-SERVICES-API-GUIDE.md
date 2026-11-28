@@ -263,6 +263,25 @@ Super Users always pass. Regular admins must have the action explicitly granted 
 
 ---
 
+## Joomla 5.4.11 / 6.2.1: "Access Web Services" (`core.api`) on every component
+
+From Joomla **5.4.11** and **6.2.1**, `ApiDispatcher::checkAccess()` refuses every API request unless the user has `core.api` ("Access Web Services") on the component the route belongs to, or the route is marked public. Joomla's update granted it to existing admin-level groups. A group you had only allowed API Access (`core.login.api`) was not granted it, so its tokens started getting a bare `403`. Found in cs-mcp-for-j #63; Proclaim did the same in 10.7.9.
+
+What to do in a component with API routes:
+
+- **Declare it in `access.xml`**, with a title key of your own (older Joomla versions have no core language string for it):
+  ```xml
+  <action name="core.api" title="COM_YOURCOMPONENT_ACTION_API_TITLE" description="COM_YOURCOMPONENT_ACTION_API_DESC" />
+  ```
+  This puts it on your Options → Permissions, so a site can allow it for your component alone instead of in Global Configuration (which opens every component's API). It also matters for saving: Joomla's rules field saves only the actions `access.xml` declares, so without the line, one Options save drops the value Joomla's update set.
+- **On install/update, grant it to the groups you already let in** (for example the groups allowed your own "use" action), and never change a value someone set by hand.
+- **Explain the 403.** Joomla's answer names nothing. A system plugin's `onAfterInitialiseDocument` runs in the API app after the token sign-in (end of `ApiApplication::route()`) and before `ApiDispatcher::checkAccess()`, so it can answer with a message naming the permission and where to allow it. Version check: `>= 6.2.1`, or `5.4.11` up to 5.x.
+- **The token checklist, in the order that fails:** `401` = the user's group isn't in "User - Joomla API Token" plugin's allowed groups, or lacks API Access (`core.login.api`) in Global Configuration; `403` = no Access Web Services on the component.
+
+⭐ **The check runs on the route's component only.** Code that serves its own API route and reads or writes another component in-process (an MCP server's tools, an integration plugin) passes Joomla's check for *its* component, not the other one. That other component's `core.api` and the rules in its API controllers (field lists, "published needs Edit State", action-log entries) don't run. Such code has to check the other component's ACL itself, and it should reuse that component's models and rules rather than call its REST API over HTTP (a second token, a loopback request hosts often block, twice the work).
+
+---
+
 ## Filenames that match Joomla's expectations
 
 | Thing | Where | Filename pattern |

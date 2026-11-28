@@ -776,6 +776,32 @@ $loginUrl = $loginBase . (str_contains($loginBase, '?') ? '&' : '?') . 'return='
 
 ---
 
+## Firing your own event for other plugins
+
+When your extension fires an event of its own so that other plugins can extend it (cs-mcp-for-j's `onCsMcpRegisterTools`), these come with it:
+
+- **Which plugins hear it depends on the application.** `webservices` plugins are loaded only in the API application, and many groups (`finder`, `task`…) only when their feature runs. If the event also fires in the administrator or on the site, listeners must be **system** plugins. Say so in your docs.
+- **One throwing listener stops the rest.** `$dispatcher->dispatch()` runs the listeners in one loop. If third parties listen, run each one on its own:
+  ```php
+  foreach ($dispatcher->getListeners($eventName) as $listener) {
+      if ($event->isStopped()) {
+          break;
+      }
+      try {
+          $listener($event);
+      } catch (\Throwable $e) {
+          // undo what this listener added, log it (rate-limited), carry on
+      }
+  }
+  ```
+  Keep this in one method and use it everywhere the event fires. A second call site that still uses a plain `dispatch()` brings the bug back.
+- **Guard the subscription when the event class belongs to another extension.** A plugin's `getSubscribedEvents()` runs on every page. Reading `OtherEvent::EVENT_NAME` when that extension is gone autoloads a missing class and stops the site. `if (!class_exists(OtherEvent::class)) { return []; }` returns false instead.
+- **Order is by priority:** `return ['onMyEvent' => ['onMyEvent', \Joomla\Event\Priority::HIGH]];`. Useful for tests (a listener that must run first or last); don't make correctness depend on it.
+- **Listeners run every time the event fires.** Keep them to cheap work.
+- If the event carries a large object graph, extend plain `Joomla\Event\Event`, not `AbstractEvent` (see `JOOMLA-MCP-SERVER-GUIDE.md` §6).
+
+---
+
 ## Common Plugin Groups
 
 Joomla ships dozens of plugin groups; these are the ones you'll actually build against. Knowing which group fires which events is the difference between five minutes of work and an afternoon spelunking through `libraries/src/`.

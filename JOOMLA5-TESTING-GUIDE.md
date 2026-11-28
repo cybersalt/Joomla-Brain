@@ -373,6 +373,18 @@ Then your release-gate script (`build-and-validate.ps1` or equivalent) calls `co
 
 ---
 
+## Live tests on a throwaway test site
+
+Unit tests can't show what a real Joomla does with plugin order, the admin forms or the API dispatcher. Patterns that worked for cs-mcp-for-j (2.15.0, on a Joomla 6.2.1 test site):
+
+- **Before/after snapshot.** Record the output you care about (an API list, a count) before installing the test build, install it, record it again and diff. "Same 935 tools, one annotation changed, the one we expected" is a stronger result than "it works".
+- **Throwaway plugins to force the hard cases.** A tiny system plugin that throws, subscribed at `Priority::HIGH` so it runs before everyone else, or one that registers a duplicate at `Priority::LOW` so it runs last. Name them clearly (`plg_system_<ext>testboom`), install, enable, test, uninstall.
+- **Admin pages without a browser.** Log in with a cookie jar: GET `administrator/index.php`, read the form token (`name="[a-f0-9]{32}" value="1"`), POST `option=com_login&task=login&username=…&passwd=…&<token>=1`, then GET the page and parse the HTML (for example the `<option>`s of an Options field). Uninstall the test plugins the same way: the Manage page's token, then POST `option=com_installer&task=manage.remove&cid[]=<id>&<token>=1`, and check the "Uninstalling the plugin … was successful" message.
+- **Throwaway Super User** for the admin login, deleted at the end. Set `allowTourAutoStart: 0` on test users, or a browser test lands in a guided tour. Send a browser User-Agent: Cloudflare-fronted test sites refuse Python's default one.
+- Zip test plugins with forward slashes in the entry names (Python `zipfile`), never PowerShell `Compress-Archive` (see `PACKAGE-BUILD-NOTES.md`).
+
+---
+
 ## Related
 
 - [`JOOMLA-CODING-STANDARDS.md`](JOOMLA-CODING-STANDARDS.md) — phpcs ruleset that should pass before tests run

@@ -203,13 +203,19 @@ private function clearAutoloadCache(): void
 Make tool registration extensible from day one — even if you only ship built-in tools at first. Other plugins (yours and third parties') subscribe to the registration event and add their tools to the registry:
 
 ```php
-// Your component dispatches:
+// Your component runs each listener on its own (NOT one plain dispatch()):
 $registry = new ToolRegistry();
-$dispatcher->dispatch(RegisterToolsEvent::EVENT_NAME, new RegisterToolsEvent($registry));
+$registry->collect($app->getDispatcher(), $logFailure);   // see the rules below
 
 // Your system plugin (and any add-on plugin) subscribes:
 public static function getSubscribedEvents(): array
 {
+    // The event class lives in your component. Without this guard, an add-on
+    // left enabled after the core is removed fatals every page of the site.
+    if (!class_exists(RegisterToolsEvent::class)) {
+        return [];
+    }
+
     return [RegisterToolsEvent::EVENT_NAME => 'onRegisterTools'];
 }
 
@@ -223,6 +229,16 @@ public function onRegisterTools(RegisterToolsEvent $event): void
 ```
 
 This is what makes "free core + paid add-ons" work as separate plugins later — every add-on is just a system plugin that hooks the same event.
+
+**Rules learned the hard way in cs-mcp-for-j** (2.9.0 and 2.15.0; the 2.15.0 ones came from Brent Cordis reading the source for a Proclaim add-on, [Proclaim #2420](https://github.com/Joomla-Bible-Study/Proclaim/discussions/2420)):
+
+- **Run each listener in its own try/catch.** A plain `dispatch()` runs every listener in one loop, so one add-on that throws (a parse error, a class missing after a half-finished update) stops every listener after it. Loop over `$dispatcher->getListeners(EVENT_NAME)`, call each one, and on a throw drop the tools it had already registered (half an add-on is worse than none), log it once an hour naming the plugin, and carry on. Put the loop in ONE method (cs-mcp-for-j: `ToolRegistry::collect()`) and use it **everywhere** the event fires: cs-mcp-for-j fixed the endpoint in 2.9.0 but its Options page still did a plain dispatch until 2.15.0, so one broken add-on emptied the Tool access list.
+- **If you fire the event in the administrator** (an Options field listing tool areas, a dashboard count), only system plugins hear it: Joomla loads `webservices` plugins in the API application only. Tell add-on authors to write system plugins.
+- **First registration keeps a name.** A registry keyed by tool name that overwrites lets any add-on silently replace a core tool. Refuse the second one and log both classes. That also makes the "drop a failed add-on's tools" rollback safe.
+- **Don't guess read-only from the verb alone.** Read-only mode keeps tools whose `readOnlyHint` is true. If you guess it from the name, an unknown verb (`search_`, `count_`, `query_`) should follow the tool's required permission: a tool that needs only "use" reads, one that needs "write" is never read-only, whatever its name. Still tell authors to declare the annotations.
+- **Categories must be unique per add-on.** A per-group "allowed areas" rule that matches categories by name lets `config` from one add-on unlock `config` from every other. Deriving the category from the namespace folder after `Tools\` gives a tool class sitting directly in `Tools\` its own class name as its category.
+- **Tool constructors must be cheap.** Every tool object is built on every request (and on any admin page that fires the event); do the work in `run()`.
+- **Write the contract down for outside developers** (cs-mcp-for-j: `docs/ADDON-DEVELOPMENT.md`). A README paragraph was not enough, and a third-party developer found these rules only by reading the source.
 
 **Publishing an add-on to an in-admin catalog.** If your MCP server has an in-admin "Browse Add-Ons" catalog (cs-mcp-for-j 1.6+ does, served from cs-Release-Manager's `api.catalog` endpoint), publishing a new add-on so it appears there requires more than just creating a Release Manager package — the catalog endpoint filters by a `catalog_slug` column AND reads display metadata (key / short_description / tier / target_extension / notes) from a `catalog_metadata` JSON column on the package row. Today neither field is exposed by the MCP `update_release_manager_package` tool nor by any PATCH route on the Web Services API, so the catalog registration is a direct DB UPDATE (one-shot PHP via cPanel UAPI is the working pattern). Walked end-to-end with worked example + canonical `catalog_metadata` shape + Pro vs Free differences in the Cybersalt vault doc `04.knowledge/cybersalt-com/mcp-for-j-catalog-publish-flow.md`.
 
