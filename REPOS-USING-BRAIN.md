@@ -1,4 +1,4 @@
-﻿# Repositories Using Joomla Brain
+# Repositories Using Joomla Brain
 
 This file tracks repositories that use the Joomla Brain as a submodule. Use these as references for working implementations.
 
@@ -22,6 +22,7 @@ This file tracks repositories that use the Joomla Brain as a submodule. Use thes
 ### Packages
 | Repo | Type | Description | Status |
 |------|------|-------------|--------|
+| [cs-shippo-for-virtuemart](https://github.com/cybersalt/cs-shippo-for-virtuemart) (private) | Package (VirtueMart shipment plugin) | Live Shippo shipping rates at the VirtueMart 4 checkout, service drop-down under one method, encrypted tokens | Legacy `vmPSPlugin` class (VirtueMart needs it) + namespaced `src/` helpers, shipped-file integrity field |
 | [cs-continuous-learning](https://github.com/cybersalt/cs-continuous-learning) | Package | Continuous learning system — topics, article tagging, custom fields | Joomla 5 native (component + 2 plugins) |
 | [cs-cron-master](https://github.com/cybersalt/cs-cron-master) (private) | Package (com + plg_system) | Generic cron-job manager with pluggable handlers. Drop a `HandlerInterface` class in `admin/src/Handler/` and the registry auto-discovers it. Three trigger modes per job (manual / front-dispatch / system-cron). First handler bundled: RSTickets! Pro IMAP/POP3 polling — clean-room replacement for RSJoomla's `plg_system_rsticketsprocron`. v1.0.0 released 2026-05-23. | Joomla 5/6 native (admin component, system plugin, J5/6 CLI app, BootableExtensionInterface, SubscriberInterface, custom HandlerListField + JobListField pickers, Diagnostics view for handler deps, every-column filter coverage, dark-mode safe) |
 | [cs-0-9-and-a-z-menu](https://github.com/cybersalt/cs-0-9-and-a-z-menu) (private) | Package (mod + plg_system) | Cybersalt 0-9 and A-Z Menu: an A-Z / 0-9 browse bar that filters `com_content` category listings by the first character of the article title. The filter is one index-friendly `WHERE` on a thin `ArticlesModel` subclass, armed for a single model build per request so other article modules on the page are never filtered; pagination, counts, fields and ordering stay core. Brain submodule + standards pass 2026-09-30 (CHANGELOG.html, changelog.xml, post-install card, plugin auto-enable, Cybersalt branding). | Joomla 5/6 native (Dispatcher-free legacy module entry + namespaced helper/fields, SubscriberInterface system plugin decorating com_content's MVC factory, Release Manager update server) |
