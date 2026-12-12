@@ -400,6 +400,39 @@ class ExampleHelper implements DatabaseAwareInterface
 
 **Why use this over manual instantiation?** The dispatcher's helper factory is preconfigured with the module's namespace, so `getHelper('ExampleHelper')` resolves to `Cybersalt\Module\Example\Site\Helper\ExampleHelper` automatically. You don't `new` anything, you don't `use` the FQCN at the top of the dispatcher, and switching helpers is a one-string change.
 
+### Changing a core module's data from a plugin (wrapping its HelperFactory)
+
+Core modules built this way (e.g. J5.2+/6 `mod_articles`) have no event between "the helper loaded the items" and "the layout rendered them", and `com_content`'s `ArticlesModel::getItems()` fires none either. A system plugin can still change the items, without rewriting HTML, by swapping the module's helper factory when the module boots:
+
+```php
+public static function getSubscribedEvents(): array
+{
+    return ['onAfterExtensionBoot' => 'onAfterExtensionBoot'];
+}
+
+public function onAfterExtensionBoot(Event $event): void
+{
+    if ($event->getArgument('type') !== ModuleInterface::class
+        || $event->getArgument('extensionName') !== 'articles') {   // module name without "mod_"
+        return;
+    }
+
+    $container = $event->getArgument('container');
+    $inner     = $container->get(HelperFactoryInterface::class);
+
+    if ($inner instanceof HelperFactory && !$inner instanceof MyHelperFactoryDecorator) {
+        $container->set(HelperFactoryInterface::class, new MyHelperFactoryDecorator($inner), true);
+    }
+}
+```
+
+The decorator's `getHelper()` calls the real factory, and for the helper you care about (`ArticlesHelper`) returns a wrapper whose `getArticles()` runs the real one and then edits the result; everything else passes through (`__call` / `__get`).
+
+> [!WARNING]
+> **The decorator must `extends Joomla\CMS\Helper\HelperFactory`, not just implement `HelperFactoryInterface`.** `HelperFactoryAwareTrait::setHelperFactory(HelperFactory $helperFactory)` type-hints the **concrete class**, so an interface-only decorator makes the module dispatcher throw a `TypeError` and the module disappears (or the page fatals). Call `parent::__construct('')` and copy the inner factory's database with `setDatabase()`. Wrap the helper (don't subclass it), so nothing breaks on Joomla versions without that module. Found in cs-articles-module-maxxed 1.5.0 (Image source order), J6.1.4 + J5.4.10.
+>
+> Also: with module caching on, the cache stores the list your wrapper already edited, the same as core's own list; saving the module clears it.
+
 ---
 
 ## Template File (tmpl/default.php)
