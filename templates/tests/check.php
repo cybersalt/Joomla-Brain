@@ -161,10 +161,21 @@ $load = function ($file) use ($fail) {
     return $strings;
 };
 $marks = function ($value) {
-    // %s %d %1$s ... in any order, numbered or not ("50% off" is not a placeholder)
-    preg_match_all('/%(?:\d+\$)?([sd])/', $value, $m);
-    sort($m[1]);
-    return implode(' ', $m[1]);
+    // %s %d %1$s ... in any order, numbered or not ("50% off" is not a placeholder).
+    // A numbered one (%1$s) may appear any number of times, or once, in a
+    // translation, so each number counts once; unnumbered ones count every time.
+    preg_match_all('/%(?:(\d+)\$)?([sd])/', $value, $m, PREG_SET_ORDER);
+    $types = [];
+    $seen  = [];
+    foreach ($m as $hit) {
+        if ($hit[1] !== '') {
+            if (isset($seen[$hit[1]])) continue;
+            $seen[$hit[1]] = true;
+        }
+        $types[] = $hit[2];
+    }
+    sort($types);
+    return implode(' ', $types);
 };
 foreach ($files('/\.ini$/i') as $enFile) {
     if (basename(dirname($enFile)) !== 'en-GB') continue;
