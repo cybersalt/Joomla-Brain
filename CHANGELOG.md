@@ -26,6 +26,7 @@ Entries are dated YYYY-MM-DD and listed newest-first within each section.
 ## Unreleased
 
 ### 🚀 New
+- **2026-12-23** — `JOOMLA5-COMMON-GOTCHAS.md` 55 and 56, from CS Sealed Once: `no-transform` and an own `Expires` on pages with something secret, and why a wide admin table stretches the whole page in Atum.
 - **2026-12-22** — `JOOMLA5-COMMON-GOTCHAS.md` 51 to 54, from CS Sealed Once: `Session::checkToken()` redirects on a new session, `MailTemplate::deleteTemplate()` needs rights on Joomla 6, Debug System logs whole emails sent over SMTP, and "only once" has to be checked in the same statement that writes it.
 - **2026-12-11** — `JOOMLA5-MODULE-GUIDE.md` "Changing a core module's data from a plugin": swap a core module's helper factory on `onAfterExtensionBoot` to edit its items without rewriting HTML; the decorator must extend the concrete `HelperFactory` because `HelperFactoryAwareTrait::setHelperFactory()` type-hints the class (an interface-only decorator crashes the module dispatcher). From cs-articles-module-maxxed 1.5.0 (Image source order), tested on J6.1.4 + J5.4.10.
 - **2026-12-07** — `JOOMLA-ACCESSIBILITY.md`: WCAG 2.2 AA guide for Cybersalt templates and extensions (standard set 2026-12-07: our products aim for 2.2 AA, fixes ride the next scheduled release). Template, extension, form, login and admin checks, plus the every-page testing routine, from the ET/VMT fleet accessibility pass and the spectrumsports.net / jamesnalbonemd.com jobs. Links to the WCAG 2.2 Map Explorer (chriskeene.me/wcag-map) for per-criterion manual checks.

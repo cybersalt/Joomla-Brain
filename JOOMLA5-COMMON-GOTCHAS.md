@@ -1333,6 +1333,32 @@ Joomla 5 deletes the row directly. Joomla 6 goes through com_mails' own model, w
 
 ---
 
+## 55. A page with something secret on it: `no-transform`, and an `Expires` of your own
+
+Two things only show on a real server. Cloudflare adds its statistics script (and Rocket Loader or email hiding) to HTML it passes on; `Cache-Control: no-transform` stops that. And when PHP sends no `Expires`, a server rule such as `ExpiresByType text/html` adds a second `Cache-Control: max-age=600` next to your `no-store`. Send both headers:
+
+```php
+header('Cache-Control: no-store, no-transform, private, max-age=0');
+header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+```
+
+Check with a request to the live site, not to a sandbox.
+
+---
+
+## 56. A wide admin table pushes the whole page wider than the window
+
+`<div class="table-responsive">` alone doesn't help in Atum: `.container-main` is a flex item, and a flex item doesn't get narrower than its contents. Joomla's own Users list has the same fault below about 1,400 px. For your own component:
+
+```css
+.com_example .container-main { min-inline-size: 0; }
+.com_example .table-responsive { position: relative; } /* keeps .visually-hidden labels inside */
+```
+
+A scrolling table without links or buttons in it also needs `tabindex="0" role="region" aria-labelledby="…"`, or the keyboard can't reach it (axe: `scrollable-region-focusable`).
+
+---
+
 ## Related
 
 - [`JOOMLA5-EDGE-CASE-SCENARIOS.md`](JOOMLA5-EDGE-CASE-SCENARIOS.md) — environmental edge cases (hosting, CDNs, third-party extensions)
