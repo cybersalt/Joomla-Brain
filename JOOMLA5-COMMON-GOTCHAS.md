@@ -1300,6 +1300,39 @@ The file was safe; the checker just couldn't see it. A JED reviewer sees the err
 
 ---
 
+## 51. `Session::checkToken()` redirects instead of returning `false` when the session is new
+
+With a wrong token **and a session that was just started** (the visitor's session expired, or their cookie is gone), `Session::checkToken()` queues "session expired" and sends a **redirect to `index.php`**. Your `if (!Session::checkToken())` never runs. A script that expects JSON gets the home page.
+
+**Fix for JSON endpoints:** compare the token yourself and answer in JSON, for example with a fresh token so the script can try once more:
+
+```php
+$token = Session::getFormToken();
+$ok    = $token === $input->server->get('HTTP_X_CSRF_TOKEN', '', 'alnum') || $input->post->get($token, '', 'alnum');
+```
+
+Found in CS Sealed Once (2026-12-22): somebody who typed a message for longer than the session lasts lost it when they pressed Send.
+
+---
+
+## 52. `MailTemplate::deleteTemplate()` needs a signed-in user with rights on Joomla 6
+
+Joomla 5 deletes the row directly. Joomla 6 goes through com_mails' own model, which checks permissions and can refuse, so templates stay behind after an uninstall from the command line. In `uninstall()`, delete the rows of your extension from `#__mail_templates` with a query on the `extension` column.
+
+---
+
+## 53. With Debug System on, Joomla logs the whole talk with the mail server, message included
+
+`Joomla\CMS\Mail\Mail` sets `SMTPDebug = 4` when `JDEBUG` is on and writes what PHPMailer says to Joomla's log. That includes the text of every email sent over SMTP, with login links, codes and passwords in it. An extension that mails anything secret sets `$mailer->SMTPDebug = 0` on its own mailer. For `MailTemplate`, make the mailer first and pass it in: `new MailTemplate($id, $tag, $mailer)`.
+
+---
+
+## 54. Two database visitors, one "only once": check and write in the same statement
+
+"Read the row, see that it is unused, then mark it used" lets two requests at the same moment both pass the check. Put the condition in the `UPDATE` and look at `getAffectedRows()`: 1 means this request won, 0 means somebody else did. When something has to be compared in PHP first (a hash, a code), read the row with `SELECT ... FOR UPDATE` inside a transaction. Test it with real parallel requests; one after the other always looks fine.
+
+---
+
 ## Related
 
 - [`JOOMLA5-EDGE-CASE-SCENARIOS.md`](JOOMLA5-EDGE-CASE-SCENARIOS.md) — environmental edge cases (hosting, CDNs, third-party extensions)
