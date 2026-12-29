@@ -130,9 +130,19 @@ final class IntegrityCheck
 				: '<div class="alert alert-info mb-3">' . $e(self::text('CS_INTEGRITY_NOLIST', 'This build has no file list, so the file check is unavailable.')) . '</div>';
 		}
 
-		$broken = \count($result['missing']) + \count($result['empty']) + \count($result['unreadable']);
+		// An unreadable list is not one of the files in the count: none of its files were checked.
+		$broken = \count($result['missing']) + \count($result['empty']);
 
-		if ($status === 'problems') {
+		if ($status === 'problems' && $broken === 0) {
+			// Only a list is damaged, so there is nothing to count.
+			$class = 'alert-danger';
+			$title = self::text('CS_INTEGRITY_NOTCHECKED_TITLE', 'A file list is missing or damaged, so the files on it could not be checked.');
+			$body  = self::text(
+				'CS_INTEGRITY_NOTCHECKED_BODY',
+				'Install the same version of %s again to repair it. If the install fails again, security software on the server (for example Imunify360 Proactive Defense) may be blocking Joomla\'s installer: check its incident log.',
+				$product
+			);
+		} elseif ($status === 'problems') {
 			$class = 'alert-danger';
 			$title = self::text('CS_INTEGRITY_PROBLEMS_TITLE', 'Installation incomplete: %1$d of %2$d files are missing or damaged.', $broken, $checked);
 			$body  = self::text(
@@ -179,10 +189,12 @@ final class IntegrityCheck
 			$details .= '</ul>';
 		}
 
+		// Atum gives <details> its own background and <summary> the page's link colour, which is
+		// unreadable inside an alert in dark mode. Keep both on the alert's own colours.
 		return '<div class="alert ' . $class . ' mb-3" role="alert">'
 			. '<p class="mb-1"><strong>' . $e($title) . '</strong></p>'
 			. '<p class="mb-1">' . $e($body) . '</p>'
-			. '<details><summary>' . $e(self::text('CS_INTEGRITY_SHOW_FILES', 'Show files')) . '</summary>' . $details . '</details>'
+			. '<details class="bg-transparent"><summary class="text-reset">' . $e(self::text('CS_INTEGRITY_SHOW_FILES', 'Show files')) . '</summary>' . $details . '</details>'
 			. '</div>';
 	}
 

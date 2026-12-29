@@ -25,6 +25,9 @@ Entries are dated YYYY-MM-DD and listed newest-first within each section.
 
 ## Unreleased
 
+### 🐛 Fixes
+- **2026-12-29** — Integrity check: the "Show files" link and the file list in the red and yellow alerts use the alert's own colours, so they can be read in Joomla's dark mode ([#21](https://github.com/cybersalt/Joomla-Brain/issues/21)). When only a file list is damaged, the alert now says the files could not be checked and to install the same version again, instead of "1 of 0 files are missing or damaged"; a damaged list is no longer counted as a file. Two new strings (`CS_INTEGRITY_NOTCHECKED_TITLE`, `CS_INTEGRITY_NOTCHECKED_BODY`): extensions re-run `Install-IntegrityCheck.ps1` and translate them. New test: `tools/integrity/tests/check-test.php`.
+
 ### 🚀 New
 - **2026-12-23** — `JOOMLA5-COMMON-GOTCHAS.md` 55 and 56, from CS Sealed Once: `no-transform` and an own `Expires` on pages with something secret, and why a wide admin table stretches the whole page in Atum.
 - **2026-12-22** — `JOOMLA5-COMMON-GOTCHAS.md` 51 to 54, from CS Sealed Once: `Session::checkToken()` redirects on a new session, `MailTemplate::deleteTemplate()` needs rights on Joomla 6, Debug System logs whole emails sent over SMTP, and "only once" has to be checked in the same statement that writes it.
