@@ -36,7 +36,7 @@ Each extension gets its **own copy in its own namespace**, so two Cybersalt exte
 - `changed` (yellow alert): files differ in size or hash but nothing is missing. This is either a failed update where the copy didn't truncate the file, or someone edited the files.
 - `nolist`: no list is installed (a dev build, or a version from before the check). Nothing is shown.
 
-When a list is damaged but no listed file is missing or 0 bytes, the red alert doesn't count files. It says "A file list is missing or damaged, so the files on it could not be checked." and tells the site owner to install the same version again. A list that isn't there at all still counts as `nolist`, because the check can't tell it from a build without one.
+When a list is damaged but no listed file is missing or 0 bytes, the red alert doesn't count files. It says "A file list is damaged, so the files on it could not be checked." and tells the site owner to install the same version again. A list that isn't there at all still counts as `nolist`, because the check can't tell it from a build without one.
 
 ## Changing the copy
 

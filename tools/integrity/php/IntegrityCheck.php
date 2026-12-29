@@ -136,7 +136,7 @@ final class IntegrityCheck
 		if ($status === 'problems' && $broken === 0) {
 			// Only a list is damaged, so there is nothing to count.
 			$class = 'alert-danger';
-			$title = self::text('CS_INTEGRITY_NOTCHECKED_TITLE', 'A file list is missing or damaged, so the files on it could not be checked.');
+			$title = self::text('CS_INTEGRITY_NOTCHECKED_TITLE', 'A file list is damaged, so the files on it could not be checked.');
 			$body  = self::text(
 				'CS_INTEGRITY_NOTCHECKED_BODY',
 				'Install the same version of %s again to repair it. If the install fails again, security software on the server (for example Imunify360 Proactive Defense) may be blocking Joomla\'s installer: check its incident log.',
