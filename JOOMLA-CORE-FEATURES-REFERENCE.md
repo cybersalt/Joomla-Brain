@@ -45,6 +45,8 @@ Checked on Joomla 5.4 / 6.x sources (2026-12-05).
 - Every content item has a `language` column: a language tag (e.g. `fr-FR`) or `*` for **All**.
 - With the **System - Language Filter** plugin on, core shows a visitor only items in **their language or All**. Core queries add `a.language IN (<current tag>, '*')` when `$app->getLanguageFilter()` is true.
 - A multilingual site has **one item per language** (e.g. an English and a French article), linked with **Associations** so the language switcher jumps between them. An item set to All appears in every language.
+  - Falang isn't needed for this. Building a multilingual site this way, step by step: `JOOMLA-MULTILINGUAL-SITES-GUIDE.md`.
+  - **All is for items without words.** Once a second language is live, an untranslated article left on All also opens under `/fr/…` as a duplicate page. Set it to its real language.
 - **For extensions:** an item with a Language field should filter on it on the front end the way core does. If it doesn't, the field is cosmetic and users will be misled.
   - Known case: CS Continuous Learning topics (2026-12-05). The topic's Language is stored, but the site side doesn't filter topics by it; only the articles inside a topic are filtered.
   - So one All topic covers every language, but its title and description show in one language to everyone.
