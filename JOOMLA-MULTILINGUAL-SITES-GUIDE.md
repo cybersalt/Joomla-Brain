@@ -21,7 +21,8 @@ For translating an *extension's* interface (`.ini` files), see `JOOMLA5-LANGUAGE
 
 Falang's selling point, in [its own words](https://extensions.joomla.org/extension/falang/), is a multilingual site "without copying every single item and re-creating them in the new language". It is a reasonable choice when:
 
-- the text lives in an extension that has no language field and no translations of its own (HikaShop, for one, can use Falang for its products), or
+- the text lives in an extension that has no language field and no translations of its own (HikaShop, for one, can use Falang for its products),
+- the site is built in a page builder that keeps text and layout together, and the design changes often (see [YOOtheme Pro](#page-builders-yootheme-pro)), or
 - the site already runs on it.
 
 An AI doesn't need Falang in order to translate, and Falang isn't something you add on top of the core setup. **Pick one of the two before you create anything.** For each extension with its own content, check for a Language field first; that answers the Falang question for that extension.
@@ -91,6 +92,18 @@ The order matters, because half-finished steps are visible to visitors.
 - **Forms, membership plans, newsletters.** Check each: some have a language column, some need one form or plan per language, some can't be translated without code.
 - **A module saved through the admin with an editor on** can lose `<style>` blocks. Compare before and after.
 
+### Page builders: YOOtheme Pro
+
+From YOOtheme's documentation ([Multilingual Sites](https://yootheme.com/docs/joomla/multilingual-sites), [Templates](https://yootheme.com/docs/joomla/templates)) and the code of YOOtheme Pro 5.0.60, read 2026-12-30. Not tested on a multilingual YOOtheme site, so try one page first.
+
+- **Falang isn't required.** YOOtheme documents the core way (duplicate articles, menu items and modules, assign each to a language, translate) and names Falang as an alternative.
+- **What Falang does better here:** text and layout are stored together, so with core Joomla each language has its own copy of the design and a design change is repeated in every copy. YOOtheme says Falang is the only exception, where the text is translated on the same page. For pages that change often, or many languages, that can decide it.
+- **A builder page is an ordinary article.** The layout is JSON inside an HTML comment in `fulltext`: `<!-- {...} -->`. Keep it on **one line and at the very start**; YOOtheme finds it with `/^<!--\s?({.*})\s?-->/`, which doesn't match JSON spread over several lines. Translate only the text values, never keys, ids, classes or links to files.
+- **`introtext` holds a plain HTML copy** of the same page. Translate it as well, or open the copy in the builder and save it, which writes both.
+- **Builder modules**: one copy per language. **Builder templates**: limit each one to a language in its page assignment.
+- **Not usable on a multilingual site**, says YOOtheme: the footer builder (use Builder Modules in the `bottom` position) and YOOtheme's own menu positions (use Menu modules in `navbar`, `dialog`, `navbar-mobile`, `dialog-mobile`).
+- **Language switcher**: a menu item of type URL with the link `#language-switcher`, or Joomla's own module.
+
 ### Links and addresses
 
 - Link to translated content by id and language (`index.php?option=com_content&view=article&id=…&catid=…&lang=fr-FR`, the form core's own route helper builds), never by typed address. See `JOOMLA-INTERNAL-LINKING-GUIDE.md`.
@@ -149,7 +162,7 @@ Joomla's Web Services API works, and so does an MCP server. With MCP4J (MCP for 
 ## Checklist
 
 - [ ] Core or Falang decided, one of the two
-- [ ] Every extension with its own text checked for language support
+- [ ] Every extension with its own text checked for language support, the page builder included
 - [ ] Backup, and saved copies of existing pages
 - [ ] Translations loaded unpublished; ledger complete
 - [ ] Language pack and published content language per language
